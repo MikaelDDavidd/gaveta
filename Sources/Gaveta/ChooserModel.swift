@@ -12,12 +12,6 @@ struct MenuBarApp: Identifiable {
 
 @Observable
 final class ChooserModel {
-    private static let friendlyNames = [
-        "com.apple.Passwords.MenuBarExtra": "Senhas",
-        "com.apple.TextInputMenuAgent": "Menu de teclado",
-        "com.apple.dt.mcp-server": "Xcode (martelo)"
-    ]
-
     private(set) var apps: [MenuBarApp] = []
     private(set) var hidden: Set<String>
     private(set) var isLoading = true
@@ -54,8 +48,10 @@ final class ChooserModel {
             guard let id = app.bundleIdentifier, id != own, !AllowList.systemOwners.contains(id),
                   hasIcon || Candidate.isListed(id, isAccessory: isAccessory, path: app.bundleURL?.path ?? "")
             else { continue }
-            let name = Self.friendlyNames[id] ?? app.localizedName ?? id
-            found[id] = MenuBarApp(id: id, name: name, icon: app.icon ?? NSImage(), isFirst: isExact ? hasIcon : isAccessory)
+            found[id] = MenuBarApp(
+                id: id, name: HiddenApps.name(of: app),
+                icon: app.icon ?? NSImage(), isFirst: isExact ? hasIcon : isAccessory
+            )
         }
         // Guardados que não estão abertos continuam na lista para poder desmarcar.
         for id in hidden where found[id] == nil {

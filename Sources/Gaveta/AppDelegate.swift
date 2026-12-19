@@ -1,19 +1,17 @@
 import AppKit
 import BarraKit
-import os
 import SwiftUI
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private let drawer = Drawer()
     private var window: NSWindow?
-    private let logger = Logger(subsystem: "dev.mikaeldavid.gaveta", category: "barra")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = BarPlacement.statusItem(length: NSStatusItem.squareLength, name: "Gaveta", fromRight: 300)
-        item.button?.target = self
-        item.button?.action = #selector(clicked)
-        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        let menu = NSMenu()
+        menu.delegate = self
+        item.menu = menu
         statusItem = item
         drawer.onChange = { [weak self] in self?.updateIcon() }
         updateIcon()
@@ -28,40 +26,60 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func updateIcon() {
-        let (symbol, label) = switch drawer.state {
-        case .open: ("chevron.right", "Esconder ícones")
-        case .closed: ("chevron.left", "Mostrar ícones guardados")
-        case .unavailable: ("exclamationmark.triangle", "O macOS recusou esconder os ícones")
-        }
+        let (symbol, label) = drawer.state == .unavailable
+            ? ("exclamationmark.triangle", "O macOS recusou esconder os ícones")
+            : ("chevron.down", "Ícones guardados")
         statusItem?.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
         statusItem?.button?.toolTip = label
     }
 
-    @objc private func clicked() {
-        let event = NSApplication.shared.currentEvent
-        logger.notice("clique na seta, guardados: \(self.drawer.hidden.count, privacy: .public)")
-        let wantsMenu = event?.type == .rightMouseUp
-            || event?.modifierFlags.isDisjoint(with: [.control, .option]) == false
-        if wantsMenu {
-            showMenu()
-        } else if drawer.hidden.isEmpty || drawer.state == .unavailable {
-            showChooser()
-        } else {
-            drawer.toggle()
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        // Quem foi mostrado pela lista volta para a gaveta antes de ela abrir de novo.
+        drawer.endPeek()
+        menu.removeAllItems()
+        menu.addItem(.sectionHeader(title: "Na gaveta"))
+        let apps = HiddenApps.running(drawer.hidden)
+        for app in apps {
+            let item = menu.addItem(withTitle: HiddenApps.name(of: app), action: #selector(openHidden), keyEquivalent: "")
+            item.target = self
+            item.representedObject = app.bundleIdentifier
+            item.image = HiddenApps.icon(of: app)
         }
+        if apps.isEmpty { menu.addItem(withTitle: "Nada guardado", action: nil, keyEquivalent: "") }
+        menu.addItem(.separator())
+        addOptions(to: menu)
     }
 
-    private func showMenu() {
-        let menu = NSMenu()
+    private func addOptions(to menu: NSMenu) {
+        let all = menu.addItem(withTitle: "Mostrar todos na barra", action: #selector(toggleAll), keyEquivalent: "")
+        all.target = self
+        all.state = drawer.state == .open && !drawer.hidden.isEmpty ? .on : .off
         menu.addItem(withTitle: "Escolher ícones…", action: #selector(showChooser), keyEquivalent: "").target = self
         let login = menu.addItem(withTitle: "Abrir no login", action: #selector(toggleLogin), keyEquivalent: "")
         login.target = self
         login.state = LoginItem.isEnabled ? .on : .off
         menu.addItem(.separator())
         menu.addItem(withTitle: "Sair", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        statusItem?.menu = menu
-        statusItem?.button?.performClick(nil)
-        statusItem?.menu = nil
+    }
+
+    /// Traz o ícone para a barra e abre o menu dele.
+    @objc private func openHidden(_ item: NSMenuItem) {
+        guard let id = item.representedObject as? String,
+              let app = NSRunningApplication.runningApplications(withBundleIdentifier: id).first
+        else { return }
+        drawer.peek(id) {
+            Task {
+                let pressed = await MenuBarInventory.press(pid: app.processIdentifier)
+                // Sem ícone que se possa abrir por aqui: traz o app (o ícone fica à vista na barra).
+                if !pressed, app.activationPolicy == .regular, let url = app.bundleURL {
+                    _ = try? await NSWorkspace.shared.openApplication(at: url, configuration: .init())
+                }
+            }
+        }
+    }
+
+    @objc private func toggleAll() {
+        drawer.toggle()
     }
 
     @objc private func toggleLogin() {

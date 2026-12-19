@@ -16,6 +16,8 @@ final class Drawer {
     private var assertion: Any?
     private var allowed: [String] = []
     private var generation = 0
+    /// App mostrado por um momento, escolhido na lista.
+    private var peeking: String?
     private var observation: NSKeyValueObservation?
     private let defaults = UserDefaults.standard
     private let logger = Logger(subsystem: "dev.mikaeldavid.gaveta", category: "gaveta")
@@ -62,6 +64,22 @@ final class Drawer {
         activate(currentBundles())
     }
 
+    /// Mostra um guardado na barra, até a lista ser aberta de novo.
+    func peek(_ id: String, then: @escaping () -> Void) {
+        peeking = id
+        if state == .closed {
+            activate(currentBundles(), then: then)
+        } else {
+            then()
+        }
+    }
+
+    func endPeek() {
+        guard peeking != nil else { return }
+        peeking = nil
+        refresh()
+    }
+
     /// Abre sem esquecer a escolha de deixar fechada.
     func open() {
         generation += 1
@@ -79,10 +97,11 @@ final class Drawer {
         let running = NSWorkspace.shared.runningApplications
             .filter { $0.activationPolicy != .prohibited }
             .compactMap(\.bundleIdentifier)
-        return AllowList.bundles(running: running, hidden: hidden, own: Bundle.main.bundleIdentifier ?? "")
+        let guarded = hidden.subtracting([peeking].compactMap(\.self))
+        return AllowList.bundles(running: running, hidden: guarded, own: Bundle.main.bundleIdentifier ?? "")
     }
 
-    private func activate(_ bundles: [String]) {
+    private func activate(_ bundles: [String], then: (() -> Void)? = nil) {
         generation += 1
         let current = generation
         let systemItems = AllowList.systemItems.map { NSNumber(value: $0) }
@@ -99,6 +118,7 @@ final class Drawer {
             (self.assertion, allowed) = (assertion, bundles)
             if let previous { GVTVisibilityInvalidate(previous) }
             state = .closed
+            then?()
         }
     }
 

@@ -17,15 +17,33 @@ enum MenuBarInventory {
         }
     }
 
-    nonisolated private static func hasStatusItem(pid: pid_t) -> Bool {
+    /// Clica no ícone do app. Ele leva um instante para voltar à barra, por isso tenta algumas vezes.
+    @concurrent nonisolated static func press(pid: pid_t) async -> Bool {
+        guard AXIsProcessTrusted() else { return false }
+        for _ in 0..<6 {
+            try? await Task.sleep(for: .milliseconds(150))
+            guard let item = statusItems(pid: pid).first else { continue }
+            let result = AXUIElementPerformAction(item, "AXPress" as CFString)
+            // O menu aberto segura a resposta: passar do tempo quer dizer que abriu.
+            return result == .success || result == .cannotComplete
+        }
+        return false
+    }
+
+    nonisolated private static func statusItems(pid: pid_t) -> [AXUIElement] {
         let application = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(application, 1.5)
         var bar: CFTypeRef?
         guard AXUIElementCopyAttributeValue(application, "AXExtrasMenuBar" as CFString, &bar) == .success,
               let bar, CFGetTypeID(bar) == AXUIElementGetTypeID()
-        else { return false }
-        var count = 0
+        else { return [] }
+        var children: CFTypeRef?
         let element = unsafeDowncast(bar, to: AXUIElement.self)
-        return AXUIElementGetAttributeValueCount(element, "AXChildren" as CFString, &count) == .success && count > 0
+        guard AXUIElementCopyAttributeValue(element, "AXChildren" as CFString, &children) == .success else { return [] }
+        return children as? [AXUIElement] ?? []
+    }
+
+    nonisolated private static func hasStatusItem(pid: pid_t) -> Bool {
+        !statusItems(pid: pid).isEmpty
     }
 }
