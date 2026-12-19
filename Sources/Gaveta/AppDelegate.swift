@@ -67,8 +67,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func showChooser() {
         if window == nil {
-            // O macOS não informa item escondido: abre a gaveta antes de listar.
-            drawer.open()
             let model = ChooserModel(drawer: drawer)
             let window = NSWindow(contentViewController: NSHostingController(rootView: ChooserView(model: model)))
             window.title = "Ícones na gaveta"
@@ -84,6 +82,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         window = nil
-        if drawer.wantsClosed || !drawer.hidden.isEmpty { drawer.close() }
     }
 }

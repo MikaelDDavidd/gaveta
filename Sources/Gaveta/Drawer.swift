@@ -20,9 +20,18 @@ final class Drawer {
     private let defaults = UserDefaults.standard
     private let logger = Logger(subsystem: "dev.mikaeldavid.gaveta", category: "gaveta")
 
-    var hidden: Set<String> {
-        get { Set(defaults.stringArray(forKey: "hidden") ?? []) }
-        set { defaults.set(newValue.sorted(), forKey: "hidden") }
+    var hidden: Set<String> { Set(defaults.stringArray(forKey: "hidden") ?? []) }
+
+    /// Guarda a escolha e já mostra o resultado na barra.
+    func apply(hidden: Set<String>) {
+        defaults.set(hidden.sorted(), forKey: "hidden")
+        guard state != .unavailable else { return }
+        if hidden.isEmpty {
+            defaults.set(false, forKey: "closed")
+            open()
+        } else {
+            close()
+        }
     }
 
     var wantsClosed: Bool { defaults.bool(forKey: "closed") }

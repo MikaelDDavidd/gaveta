@@ -6,18 +6,22 @@ struct MenuBarApp: Identifiable {
     let id: String
     let name: String
     let icon: NSImage
+    /// Vai para o topo: tem ícone confirmado ou, sem a Acessibilidade, é um app sem Dock.
+    let isFirst: Bool
 }
 
 @Observable
 final class ChooserModel {
-    enum State {
-        case needsPermission
-        case loading
-        case ready([MenuBarApp])
-    }
+    private static let friendlyNames = [
+        "com.apple.Passwords.MenuBarExtra": "Senhas",
+        "com.apple.TextInputMenuAgent": "Menu de teclado"
+    ]
 
-    private(set) var state: State = .loading
+    private(set) var apps: [MenuBarApp] = []
     private(set) var hidden: Set<String>
+    private(set) var isLoading = true
+    /// Com a Acessibilidade a lista é exata; sem ela, são os apps abertos.
+    private(set) var isExact = false
     private let drawer: Drawer
 
     init(drawer: Drawer) {
@@ -25,37 +29,39 @@ final class ChooserModel {
         hidden = drawer.hidden
     }
 
+    /// Vale na hora: a pessoa vê o ícone sumir ao ligar a chave.
     func setHidden(_ isHidden: Bool, _ id: String) {
         if isHidden {
             hidden.insert(id)
         } else {
             hidden.remove(id)
         }
-        drawer.hidden = hidden
+        drawer.apply(hidden: hidden)
     }
 
     func load() async {
-        guard MenuBarInventory.isAuthorized else {
-            state = .needsPermission
-            return
-        }
-        state = .loading
-        let own = Bundle.main.bundleIdentifier
-        let running = NSWorkspace.shared.runningApplications.filter {
-            guard let id = $0.bundleIdentifier else { return false }
-            return id != own && !AllowList.systemOwners.contains(id)
-        }
-        let owners = await MenuBarInventory.owners(of: running.map(\.processIdentifier))
-        let found = running.filter { owners.contains($0.processIdentifier) || hidden.contains($0.bundleIdentifier ?? "") }
-        var apps: [String: MenuBarApp] = [:]
-        for app in found {
-            guard let id = app.bundleIdentifier else { continue }
-            apps[id] = MenuBarApp(id: id, name: app.localizedName ?? id, icon: app.icon ?? NSImage())
+        // O macOS não informa item escondido: a lista exata precisa da barra aberta.
+        isExact = MenuBarInventory.isAuthorized
+        if isExact { drawer.open() }
+        let own = Bundle.main.bundleIdentifier ?? ""
+        let running = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy != .prohibited }
+        let owners = isExact ? await MenuBarInventory.owners(of: running.map(\.processIdentifier)) : []
+        var found: [String: MenuBarApp] = [:]
+        for app in running {
+            let isAccessory = app.activationPolicy == .accessory
+            let hasIcon = owners.contains(app.processIdentifier)
+            guard let id = app.bundleIdentifier, id != own, !AllowList.systemOwners.contains(id),
+                  hasIcon || Candidate.isListed(id, isAccessory: isAccessory, own: own)
+            else { continue }
+            let name = Self.friendlyNames[id] ?? app.localizedName ?? id
+            found[id] = MenuBarApp(id: id, name: name, icon: app.icon ?? NSImage(), isFirst: isExact ? hasIcon : isAccessory)
         }
         // Guardados que não estão abertos continuam na lista para poder desmarcar.
-        for id in hidden where apps[id] == nil {
-            apps[id] = MenuBarApp(id: id, name: id, icon: NSImage())
+        for id in hidden where found[id] == nil {
+            found[id] = MenuBarApp(id: id, name: id, icon: NSImage(), isFirst: true)
         }
-        state = .ready(apps.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending })
+        apps = found.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        isLoading = false
+        if !hidden.isEmpty { drawer.apply(hidden: hidden) }
     }
 }
