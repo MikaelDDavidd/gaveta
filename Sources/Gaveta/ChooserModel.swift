@@ -14,7 +14,8 @@ struct MenuBarApp: Identifiable {
 final class ChooserModel {
     private static let friendlyNames = [
         "com.apple.Passwords.MenuBarExtra": "Senhas",
-        "com.apple.TextInputMenuAgent": "Menu de teclado"
+        "com.apple.TextInputMenuAgent": "Menu de teclado",
+        "com.apple.dt.mcp-server": "Xcode (martelo)"
     ]
 
     private(set) var apps: [MenuBarApp] = []
@@ -51,7 +52,7 @@ final class ChooserModel {
             let isAccessory = app.activationPolicy == .accessory
             let hasIcon = owners.contains(app.processIdentifier)
             guard let id = app.bundleIdentifier, id != own, !AllowList.systemOwners.contains(id),
-                  hasIcon || Candidate.isListed(id, isAccessory: isAccessory, own: own)
+                  hasIcon || Candidate.isListed(id, isAccessory: isAccessory, path: app.bundleURL?.path ?? "")
             else { continue }
             let name = Self.friendlyNames[id] ?? app.localizedName ?? id
             found[id] = MenuBarApp(id: id, name: name, icon: app.icon ?? NSImage(), isFirst: isExact ? hasIcon : isAccessory)

@@ -1,10 +1,10 @@
 public enum Candidate {
-    /// Se o app aberto entra na lista de escolha. Sem Acessibilidade não dá para saber quem tem
-    /// ícone, então ficam de fora só os que com certeza não interessam.
-    public static func isListed(_ id: String, isAccessory: Bool, own: String) -> Bool {
-        if id == own || AllowList.systemOwners.contains(id) { return false }
+    /// Se um app aberto sem ícone confirmado entra na lista. Nem todo app informa o ícone,
+    /// então ficam de fora só os que com certeza não têm o que guardar.
+    public static func isListed(_ id: String, isAccessory: Bool, path: String) -> Bool {
         if id.hasSuffix(".helper") || id.contains(".helper.") { return false }
-        // Os processos de fundo da própria Apple não têm ícone que se queira guardar.
-        return !(isAccessory && id.hasPrefix("com.apple."))
+        // Processo de fundo do sistema não tem ícone que se queira guardar. Ferramenta instalada,
+        // como o serviço do Xcode (o martelo), tem.
+        return !(isAccessory && path.hasPrefix("/System/"))
     }
 }
