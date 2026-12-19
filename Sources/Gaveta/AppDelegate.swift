@@ -1,11 +1,13 @@
 import AppKit
 import BarraKit
+import os
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem?
     private let drawer = Drawer()
     private var window: NSWindow?
+    private let logger = Logger(subsystem: "dev.mikaeldavid.gaveta", category: "barra")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = BarPlacement.statusItem(length: NSStatusItem.squareLength, name: "Gaveta", fromRight: 300)
@@ -37,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func clicked() {
         let event = NSApplication.shared.currentEvent
+        logger.notice("clique na seta, guardados: \(self.drawer.hidden.count, privacy: .public)")
         let wantsMenu = event?.type == .rightMouseUp
             || event?.modifierFlags.isDisjoint(with: [.control, .option]) == false
         if wantsMenu {
@@ -72,12 +75,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             window.title = "Ícones na gaveta"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
+            // App sem Dock nem sempre ganha o foco: flutuando, a janela não nasce atrás das outras.
+            window.level = .floating
             window.delegate = self
             window.center()
             self.window = window
         }
         NSApplication.shared.activate()
         window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
     }
 
     func windowWillClose(_ notification: Notification) {
