@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 
 /// Nome e ícone dos apps para a lista e para a janela de escolha.
 enum HiddenApps {
@@ -11,6 +12,16 @@ enum HiddenApps {
     static func name(of app: NSRunningApplication) -> String {
         let id = app.bundleIdentifier ?? ""
         return friendlyNames[id] ?? app.localizedName ?? id
+    }
+
+    /// Guardado que está fechado (ou que só aparece por estar guardado): o nome e o ícone vêm do app instalado.
+    static func installed(_ id: String) -> (name: String, icon: NSImage) {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else {
+            return (friendlyNames[id] ?? id, NSWorkspace.shared.icon(for: .applicationBundle))
+        }
+        let file = FileManager.default.displayName(atPath: url.path)
+        let name = file.hasSuffix(".app") ? String(file.dropLast(4)) : file
+        return (friendlyNames[id] ?? name, NSWorkspace.shared.icon(forFile: url.path))
     }
 
     static func icon(of app: NSRunningApplication) -> NSImage? {

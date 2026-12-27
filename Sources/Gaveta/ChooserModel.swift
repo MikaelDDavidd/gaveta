@@ -55,7 +55,8 @@ final class ChooserModel {
         }
         // Guardados que não estão abertos continuam na lista para poder desmarcar.
         for id in hidden where found[id] == nil {
-            found[id] = MenuBarApp(id: id, name: id, icon: NSImage(), isFirst: true)
+            let app = HiddenApps.installed(id)
+            found[id] = MenuBarApp(id: id, name: app.name, icon: app.icon, isFirst: true)
         }
         apps = found.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         isLoading = false
