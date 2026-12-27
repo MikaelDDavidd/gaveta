@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gaveta.mikaeldavid.dev/sitemap.xml

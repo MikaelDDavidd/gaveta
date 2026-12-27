@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaveta: esconder ícones da barra de menu do Mac</title>
+<meta name="description" content="App gratuito e de código aberto para o macOS 26 que guarda os ícones da barra de menu numa seta perto do relógio, para o notch não esconder os que importam.">
+<link rel="canonical" href="https://gaveta.mikaeldavid.dev/">
+<meta name="theme-color" content="#e9f0f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1718" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gaveta">
+<meta property="og:description" content="Guarde os ícones da barra de menu do Mac numa seta perto do relógio.">
+<meta property="og:url" content="https://gaveta.mikaeldavid.dev/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://gaveta.mikaeldavid.dev/img/og-thumb.png">
+<meta property="og:image:width" content="200"><meta property="og:image:height" content="200">
+<meta property="og:image:alt" content="Ícone da Gaveta">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gaveta.mikaeldavid.dev/img/og-thumb.png">
+<link rel="stylesheet" href="base.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Gaveta","operatingSystem":"macOS 26","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"image":"https://gaveta.mikaeldavid.dev/img/og-thumb.png","downloadUrl":"https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Gaveta.dmg","author":{"@type":"Person","name":"Mikael David","url":"https://mikaeldavid.dev"}}
+</script>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#inicio"><img src="img/gaveta.webp" alt="" width="28" height="28">Gaveta</a>
+  <nav><a href="#lista">Como usar</a><a href="#limites">Limites</a><a href="https://github.com/MikaelDDavidd/barra-mac">Código</a></nav>
+  <a class="btn small" href="#baixar">Baixar</a>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="bar rise" style="--d:.05s">
+    <div class="menus"><b>Finder</b><span>Arquivo</span><span>Editar</span></div>
+    <div class="notch" id="notch"></div>
+    <div class="extras" id="extras"></div>
+  </div>
+  <div class="wrap center">
+    <p class="counter rise" style="--d:.2s" id="counter" aria-live="polite"></p>
+    <div class="drawer rise" style="--d:.3s">
+      <div class="inside" id="inside"></div>
+      <div class="front"><i></i><span>Clique num ícone da barra para guardar</span></div>
+    </div>
+    <h1 class="rise" style="--d:.4s">A Gaveta guarda os ícones que o notch do MacBook esconde</h1>
+    <div class="rise" style="--d:.5s">
+      <p class="lead">Ligue os apps que quer tirar da barra, e eles passam a morar numa seta perto do relógio.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Gaveta.dmg">Baixar Gaveta.dmg</a>
+        <a class="btn ghost" href="https://github.com/MikaelDDavidd/barra-mac">Ver o código</a>
+      </div>
+      <span class="req">Grátis. macOS 26 ou mais novo, Apple Silicon.</span>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+<section class="block" id="lista">
+  <div class="stage-box reveal mac">
+    <div class="window">
+      <div class="title"><i></i><i></i><i></i><span>Ícones na gaveta</span></div>
+      <div id="toggles"></div>
+      <p>Ligue para esconder. A seta perto do relógio mostra de novo.</p>
+    </div>
+  </div>
+  <div class="reveal">
+    <h2>A escolha é uma lista de interruptores</h2>
+    <p>A janela lista os apps abertos. O que for ligado some da barra na hora, sem salvar e sem reiniciar.</p>
+    <ul class="facts">
+      <li>Escolher e esconder funciona sem nenhuma permissão do sistema</li>
+      <li>Com a permissão de Acessibilidade, clicar num nome da seta já abre o menu dele</li>
+      <li>Fechar a Gaveta devolve todos os ícones</li>
+      <li>Parada, ocupou 12 MB no meu Mac, sem acesso à rede</li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" id="limites">
+  <div class="reveal">
+    <h2>O que muda enquanto a gaveta está fechada</h2>
+    <p>A Gaveta usa um recurso privado do macOS. Isso traz três efeitos que vale conhecer antes de instalar.</p>
+  </div>
+  <ul class="facts big reveal">
+    <li><b>Relógio</b>Clicar nele não abre a Central de Notificações.</li>
+    <li><b>Foco e Tocando Agora</b>Os dois ficam ocultos na barra.</li>
+    <li><b>macOS 27.4</b>O beta já recusa o recurso; nesse caso a Gaveta deixa tudo visível e avisa no ícone. Testada no 27.2.1.</li>
+  </ul>
+</section>
+
+<section class="get" id="baixar">
+  <img src="img/gaveta.webp" alt="Ícone da Gaveta" width="96" height="96">
+  <div><h2>Baixar a Gaveta</h2><p>Assinada e notarizada pela Apple. Abra o arquivo, arraste para Aplicativos e abra de lá. O app está em português.</p></div>
+  <a class="btn" href="https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Gaveta.dmg">Gaveta.dmg, 1,9 MB</a>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="others">
+    <a href="https://pulso.mikaeldavid.dev"><img src="img/pulso.webp" alt="" width="32" height="32">Pulso, para CPU e memória</a>
+    <a href="https://bau.mikaeldavid.dev"><img src="img/bau.webp" alt="" width="32" height="32">Baú, para as fotos</a>
+  </div>
+  <p>Feito por <a href="https://mikaeldavid.dev">Mikael David</a>. Licença MIT; a técnica de esconder vem do <a href="https://github.com/consolelabs/hidden">Hidden Bar</a>.</p>
+  <p>Este site não usa cookies nem rastreador, e o app não coleta dados.</p>
+</footer>
+
+<script src="site.js?v=1"></script>
+</body>
+</html>
