@@ -14,4 +14,6 @@ Com a Acessibilidade dada, quem tem ícone vem no topo; os outros apps abertos f
 
 O ícone pede um lugar perto do relógio na primeira vez (`BarPlacement`): item novo nasce à esquerda de todos, que no notch é fora de vista.
 
-Limites: com a gaveta fechada o macOS também esconde itens dele (Foco, Tocando agora) e ignora clique no relógio; app que roda fora de `/Applications` é escondido mesmo sem estar marcado.
+Relógio: com a restrição ligada o macOS ignora o clique nele. `ClockWatcher` (monitor global de mouse, sem permissão) solta a restrição quando o ponteiro chega no canto do relógio e religa quando sai. Depois de um clique ali, espera a Central de Notificações fechar, porque religar a fecha (confere a cada 0,5 s, só enquanto ela está aberta).
+
+Limites: com a gaveta fechada o macOS também esconde itens dele (Foco, Tocando agora); app que roda fora de `/Applications` é escondido mesmo sem estar marcado.

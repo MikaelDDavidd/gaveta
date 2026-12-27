@@ -22,7 +22,7 @@ O instalador é assinado e notarizado pela Apple (CURRALTECH LTDA). A interface 
 - A seta perto do relógio mostra o que está guardado. Com a permissão de Acessibilidade (opcional), clicar num nome já abre o menu do app.
 - Fechar a Gaveta devolve todos os ícones.
 
-**Limites.** A Gaveta usa um recurso privado do macOS. Com ela fechada, clicar no relógio não abre a Central de Notificações, e Foco e Tocando Agora ficam ocultos. O beta do macOS 27.4 já recusa o recurso: nesse caso ela deixa tudo visível e avisa no ícone. Testada no macOS 27.2.1.
+**Limites.** A Gaveta usa um recurso privado do macOS. Com ela fechada, Foco e Tocando Agora ficam ocultos. Enquanto o ponteiro está no relógio, os ícones guardados aparecem por um instante, para o clique abrir a Central de Notificações. O beta do macOS 27.4 já recusa o recurso: nesse caso ela deixa tudo visível e avisa no ícone. Testada no macOS 27.2.1.
 
 ## Compilar
 

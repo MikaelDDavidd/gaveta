@@ -11,6 +11,7 @@ Tipo: desktop nativo Mac. Sem rede.
 - Chamada privada só em `MenuBarBridge`, com `@try` e verificação de seletores; erro libera a restrição.
 - Sem acesso à rede, sem shell, sem `sudo`, sem permissão obrigatória. Se a Acessibilidade já foi dada, serve só para ler quem tem ícone (`AXExtrasMenuBar`); nunca janelas, textos ou teclado.
 - Hardened runtime ligado, sem `disable-library-validation` e sem `get-task-allow`.
+- O monitor global de mouse só existe com a gaveta fechada e só compara a posição com o canto do relógio; nada é guardado nem registrado. Nunca teclado.
 - Nada de dado pessoal em log. Preferências: só bundle ids escolhidos.
 
 ## Antes de instalar versão nova

@@ -11,13 +11,23 @@ final class Drawer {
         case unavailable
     }
 
-    private(set) var state: State = .open { didSet { onChange?() } }
+    private(set) var state: State = .open {
+        didSet {
+            clock.watch(state == .closed)
+            onChange?()
+        }
+    }
     var onChange: (() -> Void)?
     private var assertion: Any?
     private var allowed: [String] = []
     private var generation = 0
     /// App mostrado por um momento, escolhido na lista.
     private var peeking: String?
+    private let clock = ClockWatcher()
+    /// Restrição solta enquanto o ponteiro está no relógio ou a Central de Notificações está aberta.
+    private var lifted = false
+    private var clockClicked = false
+    private var restoring: Task<Void, Never>?
     private var observation: NSKeyValueObservation?
     private let defaults = UserDefaults.standard
     private let logger = Logger(subsystem: "dev.mikaeldavid.gaveta", category: "gaveta")
@@ -43,6 +53,8 @@ final class Drawer {
             state = .unavailable
             return
         }
+        clock.onEnter = { [weak self] in self?.lift() }
+        clock.onLeave = { [weak self] clicked in self?.restore(afterClick: clicked) }
         observation = NSWorkspace.shared.observe(\.runningApplications) { [weak self] _, _ in
             Task { @MainActor in self?.refresh() }
         }
@@ -83,12 +95,43 @@ final class Drawer {
     /// Abre sem esquecer a escolha de deixar fechada.
     func open() {
         generation += 1
+        forgetClock()
         release()
         state = .open
     }
 
-    private func refresh() {
+    /// Com a restrição ligada o macOS ignora o clique no relógio: ela sai enquanto o ponteiro está lá.
+    private func lift() {
         guard state == .closed else { return }
+        restoring?.cancel()
+        lifted = true
+        generation += 1
+        release()
+    }
+
+    /// Religar fecha a Central de Notificações: depois de um clique no relógio, espera ela fechar.
+    private func restore(afterClick: Bool) {
+        guard state == .closed, lifted else { return }
+        clockClicked = clockClicked || afterClick
+        let waits = clockClicked
+        restoring = Task { [weak self] in
+            if waits {
+                repeat {
+                    try? await Task.sleep(for: .seconds(0.5))
+                } while !Task.isCancelled && NotificationPanel.isOpen
+            }
+            guard !Task.isCancelled, let self else { return }
+            activate(currentBundles())
+        }
+    }
+
+    private func forgetClock() {
+        restoring?.cancel()
+        (lifted, clockClicked) = (false, false)
+    }
+
+    private func refresh() {
+        guard state == .closed, !lifted else { return }
         let bundles = currentBundles()
         if bundles != allowed { activate(bundles) }
     }
@@ -102,6 +145,7 @@ final class Drawer {
     }
 
     private func activate(_ bundles: [String], then: (() -> Void)? = nil) {
+        forgetClock()
         generation += 1
         let current = generation
         let systemItems = AllowList.systemItems.map { NSNumber(value: $0) }

@@ -12,13 +12,11 @@ Reordenar ícones, segunda barra horizontal, atualização automática, App Stor
 ## Regras de negócio
 1. Se o macOS recusar o esconder, a Gaveta deixa todos os ícones visíveis e avisa no próprio ícone.
 2. Fechar a Gaveta devolve todos os ícones.
+3. O clique no relógio abre a Central de Notificações mesmo com a gaveta fechada, sem pedir permissão.
 
 ## Critérios de pronto
 - Parada: até 30 MB de memória e 0,1% de CPU, sem nenhum timer.
 - `scripts/check.sh` passa sem aviso.
-
-## Por decidir
-Abrir o centro de notificações pelo relógio com a gaveta fechada.
 
 ## Para quem
 Quem usa macOS 26 ou mais novo em Mac com Apple Silicon. Código aberto, licença MIT.
