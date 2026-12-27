@@ -20,8 +20,8 @@
 <meta property="og:image:alt" content="Ícone da Gaveta">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://gaveta.mikaeldavid.dev/img/og-thumb.png">
-<link rel="stylesheet" href="base.css?v=1">
-<link rel="stylesheet" href="site.css?v=1">
+<link rel="stylesheet" href="base.css?v=3">
+<link rel="stylesheet" href="site.css?v=3">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Gaveta","operatingSystem":"macOS 26","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"image":"https://gaveta.mikaeldavid.dev/img/og-thumb.png","downloadUrl":"https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Gaveta.dmg","author":{"@type":"Person","name":"Mikael David","url":"https://mikaeldavid.dev"}}
 </script>
@@ -35,25 +35,38 @@
 </header>
 
 <section class="hero" id="inicio">
-  <div class="bar rise" style="--d:.05s">
+  <svg class="wall" viewBox="0 0 1440 840" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#0d545a" d="M0 430C240 310 470 500 760 390S1240 250 1440 330V840H0Z"/>
+    <path fill="#0a464b" d="M0 610C300 500 560 660 860 580S1250 500 1440 540V840H0Z"/>
+    <path fill="#07373b" d="M0 750C280 690 620 800 940 730S1300 700 1440 720V840H0Z"/>
+  </svg>
+  <div class="bar">
     <div class="menus"><b>Finder</b><span>Arquivo</span><span>Editar</span></div>
     <div class="notch" id="notch"></div>
     <div class="extras" id="extras"></div>
   </div>
-  <div class="wrap center">
-    <p class="counter rise" style="--d:.2s" id="counter" aria-live="polite"></p>
-    <div class="drawer rise" style="--d:.3s">
-      <div class="inside" id="inside"></div>
-      <div class="front"><i></i><span>Clique num ícone da barra para guardar</span></div>
-    </div>
-    <h1 class="rise" style="--d:.4s">A Gaveta guarda os ícones que o notch do MacBook esconde</h1>
-    <div class="rise" style="--d:.5s">
-      <p class="lead">Ligue os apps que quer tirar da barra, e eles passam a morar numa seta perto do relógio.</p>
-      <div class="actions">
-        <a class="btn" href="https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Gaveta.dmg">Baixar Gaveta.dmg</a>
-        <a class="btn ghost" href="https://github.com/MikaelDDavidd/barra-mac">Ver o código</a>
+  <div class="wrap scene" id="scene">
+    <div class="say">
+      <h1 class="rise" style="--d:.1s">A Gaveta guarda os ícones que o notch do MacBook esconde</h1>
+      <div class="rise" style="--d:.25s">
+        <p class="lead">Ligue os apps que quer tirar da barra, e eles passam a morar numa seta perto do relógio.</p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/MikaelDDavidd/barra-mac/releases/latest/download/Gaveta.dmg">Baixar Gaveta.dmg</a>
+          <a class="btn ghost" href="https://github.com/MikaelDDavidd/barra-mac">Ver o código</a>
+        </div>
+        <span class="req">Grátis. macOS 26 ou mais novo, Apple Silicon.</span>
       </div>
-      <span class="req">Grátis. macOS 26 ou mais novo, Apple Silicon.</span>
+    </div>
+    <p class="counter rise" style="--d:.4s" aria-live="polite"><b id="count">3</b><span id="counter"></span></p>
+    <div class="menu rise" style="--d:.35s" id="menu">
+      <div class="mh">Na gaveta</div>
+      <div id="inside"></div>
+      <div class="sep"></div>
+      <div class="mi">Mostrar todos na barra</div>
+      <div class="mi">Escolher ícones…</div>
+      <div class="mi">Abrir no login</div>
+      <div class="sep"></div>
+      <div class="mi">Sair</div>
     </div>
   </div>
 </section>
@@ -107,6 +120,6 @@
   <p>Este site não usa cookies nem rastreador, e o app não coleta dados.</p>
 </footer>
 
-<script src="site.js?v=1"></script>
+<script src="site.js?v=3"></script>
 </body>
 </html>

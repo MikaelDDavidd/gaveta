@@ -12,7 +12,7 @@ const GLYPH = {
   shield: ["VPN", '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/>'],
   cloud: ["Nuvem", '<path d="M6 18h11a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.2 4.4 4.4 0 0 0 6 18Z"/>'],
   mic: ["Microfone", '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8"/>'],
-  drop: ["Tela", '<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.500 10 12 3 12 3Z"/>'],
+  drop: ["Tela", '<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3Z"/>'],
   key: ["Senhas", '<circle cx="8" cy="12" r="4.5"/><path d="M12 12h9v4M17 12v3" fill="none" stroke="currentColor" stroke-width="2"/>'],
   cup: ["Cafeína", '<path d="M5 8h12v6a6 6 0 0 1-12 0V8Zm12 1.5h1.5a2.5 2.5 0 0 1 0 5H17"/>'],
   cube: ["Docker", '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/>'],
@@ -27,7 +27,7 @@ const SEAT = {
 };
 const seat = (s) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SEAT[s]}</svg>`;
 
-const extras = $("#extras"), inside = $("#inside"), counter = $("#counter"), notch = $("#notch");
+const extras = $("#extras"), inside = $("#inside"), counter = $("#counter"), notch = $("#notch"), menu = $("#menu");
 const all = Object.keys(GLYPH);
 let bar = [], stored = [];
 
@@ -45,13 +45,24 @@ function fill() {
     `<span class="x seta">${seat("chevron")}</span><span class="x">${seat("wifi")}</span><span class="x">${seat("battery")}</span><span class="x clock">dom 15:42</span>`;
   inside.innerHTML = "";
   count();
+  align();
+}
+/** No computador o menu pende da seta, como no app. */
+function align() {
+  menu.style.transform = "";
+  if (innerWidth <= 900) return;
+  const seta = $(".seta", extras).getBoundingClientRect(), box = menu.getBoundingClientRect();
+  const room = document.documentElement.clientWidth - box.right - 12;
+  menu.style.transform = `translateX(${Math.min(room, seta.left + seta.width / 2 - box.left - box.width / 2)}px)`;
 }
 function count() {
   const hidden = Math.max(0, bar.length - stored.length - capacity());
-  counter.textContent = hidden === 0 ? "Todos os ícones à vista" : hidden === 1 ? "1 ícone escondido atrás do notch" : `${hidden} ícones escondidos atrás do notch`;
+  $("#count").textContent = hidden;
+  counter.textContent = hidden === 0 ? "ícones escondidos: agora todos estão à vista" : hidden === 1 ? "ícone escondido atrás do notch" : "ícones escondidos atrás do notch. Clique num ícone da barra para guardar.";
+  if (!stored.length) inside.innerHTML = '<div class="empty">Nada guardado</div>';
 }
 
-/** O ícone voa da barra até a gaveta (ou o caminho de volta). */
+/** O ícone voa da barra até a seta, ou sai do menu de volta para a barra. */
 function fly(glyph, from, to) {
   if (still) return;
   const ghost = document.createElement("span");
@@ -60,35 +71,37 @@ function fly(glyph, from, to) {
   ghost.style.left = `${from.left}px`;
   ghost.style.top = `${from.top}px`;
   document.body.append(ghost);
-  requestAnimationFrame(() => requestAnimationFrame(() => (ghost.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px)`)));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ghost.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(.4)`;
+    ghost.style.opacity = "0";
+  }));
   setTimeout(() => ghost.remove(), 620);
 }
 function store(glyph) {
   const el = $(`.x[data-g="${glyph}"]`, extras);
   if (!el || stored.includes(glyph)) return;
-  const from = el.getBoundingClientRect();
+  const from = el.getBoundingClientRect(), seta = $(".seta", extras);
   el.classList.add("stored");
+  $(".empty", inside)?.remove();
   stored.push(glyph);
-  const chip = document.createElement("button");
-  chip.type = "button";
-  chip.className = "chip";
-  chip.dataset.g = glyph;
-  chip.setAttribute("aria-label", `Devolver ${GLYPH[glyph][0]} à barra`);
-  chip.innerHTML = svg(glyph);
-  inside.append(chip);
-  const to = chip.getBoundingClientRect();
-  if (!still) {
-    chip.style.visibility = "hidden";
-    setTimeout(() => (chip.style.visibility = ""), 600);
-  }
-  fly(glyph, from, to);
+  const item = document.createElement("button");
+  item.type = "button";
+  item.className = "mi in";
+  item.dataset.g = glyph;
+  item.setAttribute("aria-label", `Devolver ${GLYPH[glyph][0]} à barra`);
+  item.innerHTML = `${svg(glyph)}${GLYPH[glyph][0]}`;
+  inside.append(item);
+  fly(glyph, from, seta.getBoundingClientRect());
+  seta.classList.remove("gulp");
+  void seta.offsetWidth;
+  seta.classList.add("gulp");
   count();
 }
 function restore(glyph) {
-  const chip = $(`.chip[data-g="${glyph}"]`, inside);
-  if (!chip) return;
-  const from = chip.getBoundingClientRect();
-  chip.remove();
+  const item = $(`.mi[data-g="${glyph}"]`, inside);
+  if (!item) return;
+  const from = item.getBoundingClientRect();
+  item.remove();
   stored = stored.filter((g) => g !== glyph);
   const el = $(`.x[data-g="${glyph}"]`, extras);
   el.classList.remove("stored");
@@ -102,15 +115,16 @@ extras.addEventListener("click", (e) => {
   if (el) { touched = true; store(el.dataset.g); }
 });
 inside.addEventListener("click", (e) => {
-  const chip = e.target.closest(".chip");
-  if (chip) { touched = true; restore(chip.dataset.g); }
+  const item = e.target.closest("button.mi");
+  if (item) { touched = true; restore(item.dataset.g); }
 });
 fill();
+setTimeout(align, 1100);
 let width = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; fill(); } });
 
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
-/** Sem ninguém mexer: mostra o que o notch cobre, guarda três e devolve. */
+/** Sem ninguém mexer: mostra o que o notch cobre, guarda alguns e devolve. */
 async function demo() {
   while (!touched) {
     await sleep(1400);
